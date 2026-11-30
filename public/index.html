@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Sticker Studio</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#0f1115">
+  <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icons/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="logo">✨</div>
+  <h1>Sticker <span>Studio</span></h1>
+  <span id="status" class="chip"></span>
+  <div class="spacer"><button id="micTop">🎙 Record</button><button id="installBtn" hidden>Install app</button></div>
+</header>
+
+<main class="layout">
+  <!-- ============ Library ============ -->
+  <aside class="panel library">
+    <nav class="tabs" data-group="lib">
+      <button class="active" data-tab="sounds">🔊 Sounds</button>
+      <button data-tab="gifs">🎞 GIFs</button>
+      <button data-tab="files">📁 My files</button>
+    </nav>
+
+    <section data-group="lib" data-pane="sounds">
+      <form id="soundForm" class="row">
+        <input id="soundQ" type="search" placeholder="Search myinstants…">
+        <button>Go</button>
+      </form>
+      <div id="soundList" class="list"></div>
+      <button id="soundMore" class="more" hidden>Load more</button>
+    </section>
+
+    <section data-group="lib" data-pane="gifs" hidden>
+      <form id="gifForm" class="row">
+        <input id="gifQ" type="search" placeholder="Search GIFs…">
+        <button>Go</button>
+      </form>
+      <div id="gifGrid" class="grid"></div>
+      <button id="gifMore" class="more" hidden>Load more</button>
+      <details class="scrape">
+        <summary>Scrape GIFs / media from a web page</summary>
+        <form id="scrapeForm" class="row">
+          <input id="scrapeUrl" type="url" placeholder="https://example.com/page" required>
+          <button>Scan</button>
+        </form>
+        <div id="scrapeResults" class="grid"></div>
+      </details>
+    </section>
+
+    <section data-group="lib" data-pane="files" hidden>
+      <div class="recCard" data-rec></div>
+      <label id="drop" class="drop">
+        <input id="fileInput" type="file" multiple hidden
+          accept=".mp3,.wav,.ogg,.m4a,.aac,.flac,.opus,.gif,.mp4,.webm,.mov,.m4v,.mkv,.png,.jpg,.jpeg,.webp,audio/*,video/*,image/*">
+        <strong>Upload</strong> MP3 / GIF / video / image<br><small>or drop files here</small>
+      </label>
+      <div id="fileList" class="list"></div>
+    </section>
+  </aside>
+
+  <!-- ============ Editor ============ -->
+  <section class="panel editor">
+    <div class="stage-wrap">
+      <div id="stage" class="stage checker">
+        <div id="mediaHost"></div>
+        <canvas id="overlay" width="512" height="512"></canvas>
+        <div id="stageHint" class="hint">Pick a GIF, video or image from the library</div>
+      </div>
+    </div>
+    <div class="transport">
+      <button id="playBtn" disabled>▶ Play</button>
+      <span id="selection" class="muted"></span>
+    </div>
+  </section>
+
+  <!-- ============ Tools ============ -->
+  <aside class="panel tools">
+    <nav class="tabs" data-group="tool">
+      <button class="active" data-tab="frame">⬚ Frame</button>
+      <button data-tab="filters">🎨 Filters</button>
+      <button data-tab="text">Aa Text</button>
+      <button data-tab="emoji">😀 Emoji</button>
+      <button data-tab="draw">✏️ Draw</button>
+      <button data-tab="timing">⏱ Timing</button>
+      <button data-tab="sound">🎧 Sound</button>
+      <button data-tab="export">⬇ Export</button>
+    </nav>
+
+    <section data-group="tool" data-pane="frame">
+      <p class="muted">Drag the preview to move, scroll or use the slider to zoom.</p>
+      <label>Zoom <input id="zoom" type="range" min="0.2" max="4" step="0.01" value="1"></label>
+      <div class="btns">
+        <button id="rotL">⟲ 90°</button><button id="rotR">⟳ 90°</button>
+        <button id="flipH">⇋ Flip H</button><button id="flipV">⇅ Flip V</button>
+      </div>
+      <label>Fit
+        <select id="fit"><option value="cover">Fill square (crop)</option><option value="contain">Fit inside</option></select>
+      </label>
+      <button id="resetFrame">Reset frame</button>
+    </section>
+
+    <section data-group="tool" data-pane="filters" hidden>
+      <label>Brightness <input id="fxBright" type="range" min="0.3" max="2" step="0.01" value="1"></label>
+      <label>Contrast <input id="fxContrast" type="range" min="0.3" max="2" step="0.01" value="1"></label>
+      <label>Saturation <input id="fxSat" type="range" min="0" max="3" step="0.01" value="1"></label>
+      <label>Blur <input id="fxBlur" type="range" min="0" max="12" step="0.1" value="0"></label>
+      <div class="btns">
+        <button data-preset="none">Normal</button><button data-preset="bw">B&amp;W</button>
+        <button data-preset="sepia">Sepia</button><button data-preset="vivid">Vivid</button>
+      </div>
+    </section>
+
+    <section data-group="tool" data-pane="text" hidden>
+      <textarea id="textInput" rows="2" placeholder="Type text, then Add"></textarea>
+      <div class="btns"><button id="addText">Add text</button><button id="delObj">Delete selected</button></div>
+      <label>Size <input id="textSize" type="range" min="0.04" max="0.4" step="0.005" value="0.14"></label>
+      <label class="inline">Color <input id="textColor" type="color" value="#ffffff"></label>
+      <label class="inline"><input id="textStroke" type="checkbox" checked> Outline</label>
+      <p class="muted">Select an item on the preview to edit it; drag to move.</p>
+    </section>
+
+    <section data-group="tool" data-pane="emoji" hidden>
+      <div id="emojiGrid" class="emoji"></div>
+    </section>
+
+    <section data-group="tool" data-pane="draw" hidden>
+      <label class="inline"><input id="drawOn" type="checkbox"> Draw mode</label>
+      <label class="inline">Color <input id="drawColor" type="color" value="#ff3b30"></label>
+      <label>Brush <input id="drawSize" type="range" min="0.005" max="0.08" step="0.001" value="0.02"></label>
+      <div class="btns"><button id="drawUndo">Undo stroke</button><button id="drawClear">Clear drawing</button></div>
+    </section>
+
+    <section data-group="tool" data-pane="timing" hidden>
+      <p id="timingNote" class="muted"></p>
+      <label>Start (s) <input id="tStart" type="range" min="0" max="1" step="0.05" value="0"><output id="tStartV">0.0</output></label>
+      <label>End (s) <input id="tEnd" type="range" min="0" max="1" step="0.05" value="1"><output id="tEndV">0.0</output></label>
+      <label>Speed <input id="speed" type="range" min="0.25" max="3" step="0.05" value="1"><output id="speedV">1.0×</output></label>
+      <label class="inline"><input id="loopSound" type="checkbox"> Loop visuals to fill the sound</label>
+    </section>
+
+    <section data-group="tool" data-pane="sound" hidden>
+      <div class="btns">
+        <label class="inline"><input type="radio" name="amode" value="none" checked> None</label>
+        <label class="inline"><input type="radio" name="amode" value="sound"> Chosen sound</label>
+        <label class="inline"><input type="radio" name="amode" value="original"> Video's audio</label>
+      </div>
+      <p id="soundName" class="muted">No sound selected — pick one in the Sounds tab.</p>
+      <div class="recCard" data-rec></div>
+      <label>Clip start (s) <input id="aStart" type="range" min="0" max="1" step="0.05" value="0"><output id="aStartV">0.0</output></label>
+      <label>Clip length (s) <input id="aDur" type="range" min="0.2" max="1" step="0.05" value="1"><output id="aDurV">0.0</output></label>
+      <label>Volume <input id="aVol" type="range" min="0" max="2" step="0.05" value="1"></label>
+      <label>Fade in (s) <input id="aFadeIn" type="range" min="0" max="3" step="0.1" value="0"></label>
+      <label>Fade out (s) <input id="aFadeOut" type="range" min="0" max="3" step="0.1" value="0"></label>
+      <button id="auditionSound">▶ Preview sound clip</button>
+    </section>
+
+    <section data-group="tool" data-pane="export" hidden>
+      <label>Format
+        <select id="format">
+          <option value="webp">WhatsApp sticker — animated WebP (no sound)</option>
+          <option value="webp-static">WhatsApp sticker — static WebP</option>
+          <option value="mp4">Video with sound — MP4</option>
+          <option value="gif">GIF</option>
+        </select>
+      </label>
+      <label>Background
+        <select id="bgMode"><option value="transparent">Transparent</option><option value="color">Solid color</option></select>
+      </label>
+      <label class="inline" id="bgColorRow" hidden>Color <input id="bgColor" type="color" value="#000000"></label>
+      <button id="renderBtn" class="primary" disabled>Create</button>
+      <div id="result" hidden>
+        <div id="resultPreview" class="checker result-preview"></div>
+        <p id="resultInfo" class="muted"></p>
+        <ul id="resultWarn" class="warn"></ul>
+        <div class="btns">
+          <a id="dlBtn" class="btn" download>Download</a>
+          <button id="shareBtn">Share…</button>
+          <a id="waBtn" class="btn" href="https://web.whatsapp.com/" target="_blank" rel="noopener">Open WhatsApp Web</a>
+        </div>
+      </div>
+    </section>
+  </aside>
+</main>
+
+<div id="toast" role="status"></div>
+<audio id="player" preload="none"></audio>
+<script src="app.js"></script>
+</body>
+</html>
