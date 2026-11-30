@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "server.js": {
+      "maxDuration": 300,
+      "memory": 1769,
+      "includeFiles": "{node_modules/ffmpeg-static/**,public/**}"
+    }
+  }
+}
