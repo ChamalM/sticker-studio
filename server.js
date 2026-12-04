@@ -6,7 +6,7 @@ const multer = require('multer');
 
 const cfg = require('./lib/config');
 const { safeFetch, downloadToFile, httpError } = require('./lib/safeFetch');
-const { probe, classify, SUBDIR, MIME_EXT, ALLOWED_EXT, extFromUrl, capabilities } = require('./lib/media');
+const { probe, classify, isAnimatedWebp, SUBDIR, MIME_EXT, ALLOWED_EXT, extFromUrl, capabilities } = require('./lib/media');
 const library = require('./lib/library');
 const { render } = require('./lib/render');
 const { fetchSounds } = require('./scraper/myinstants');
@@ -86,6 +86,10 @@ async function ingest(tmpFile, { name, ext, origin, idSeed }) {
   if (!ALLOWED_EXT.has(ext)) {
     await fs.promises.rm(tmpFile, { force: true });
     throw httpError(415, `Unsupported file type ${ext || '(none)'}`);
+  }
+  if (ext === '.webp' && isAnimatedWebp(tmpFile)) {
+    await fs.promises.rm(tmpFile, { force: true });
+    throw httpError(415, 'Animated WebP can’t be edited here. Pick the GIF or MP4 version instead.');
   }
   const info = await probe(tmpFile);
   const kind = classify(ext, info);

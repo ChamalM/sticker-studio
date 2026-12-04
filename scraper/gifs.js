@@ -67,11 +67,11 @@ async function tenorWeb({ q }) {
   const $ = cheerio.load(html);
   const found = new Map();
   const add = (src, title) => {
-    if (!src || !/^https:\/\/media\.tenor\.com\//.test(src) || !/\.(gif|webp)(\?|$)/i.test(src) || found.has(src)) return;
+    if (!src || !/^https:\/\/media\.tenor\.com\//.test(src) || !/\.gif(\?|$)/i.test(src) || found.has(src)) return;
     found.set(src, { id: src, title: title || 'GIF', preview: src, url: src, width: null, height: null, provider: 'tenor-web' });
   };
   $('img').each((_, el) => add($(el).attr('src') || $(el).attr('data-src'), $(el).attr('alt')));
-  for (const m of html.match(/https:\/\/media\.tenor\.com\/[^"'\s\\]+?\.(?:gif|webp)/g) || []) add(m);
+  for (const m of html.match(/https:\/\/media\.tenor\.com\/[^"'\s\\]+?\.gif/g) || []) add(m);
   const items = [...found.values()].slice(0, 60);
   if (!items.length) throw httpError(502, 'No GIFs found on tenor.com (page layout may have changed)');
   return { items, next: null };
