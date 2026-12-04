@@ -665,7 +665,7 @@
   };
 
   // ------------------------------------------------------------ export
-  const FORMAT_NOTE = { webp: 'Animated WhatsApp sticker (512×512, ≤500 KB, silent)', 'webp-static': 'Static WhatsApp sticker (512×512, ≤100 KB)', mp4: 'MP4 video', gif: 'GIF' };
+  const FORMAT_NOTE = { webp: 'Animated WhatsApp sticker (512×512, ≤500 KB, silent)', 'webp-static': 'Static WhatsApp sticker (512×512, ≤100 KB)', mp4: 'Sound sticker video (square MP4 with sound)', gif: 'GIF' };
   $('#bgMode').onchange = (e) => ($('#bgColorRow').hidden = e.target.value !== 'color');
 
   $('#renderBtn').onclick = async () => {
@@ -675,12 +675,20 @@
     btn.textContent = 'Rendering…';
     try {
       const a = state.audio;
+      const isMp4 = $('#format').value === 'mp4';
+      const timing = { ...state.timing };
+      let aDur = a.duration;
+      if (isMp4) {
+        const end = timing.end ?? state.media.duration;
+        if (Number.isFinite(end) && end - timing.start > 5.01) { timing.end = timing.start + 5; toast('Trimmed to 5 s, the length sound stickers use'); }
+        if (Number.isFinite(aDur)) aDur = Math.min(aDur, 5);
+      }
       const body = {
         media: { kind: state.media.kind, src: state.media.src },
         frame: state.frame,
         fx: state.fx,
-        timing: state.timing,
-        audio: { mode: a.mode, src: state.sound?.src, start: a.start, duration: a.duration, volume: a.volume, fadeIn: a.fadeIn, fadeOut: a.fadeOut },
+        timing,
+        audio: { mode: a.mode, src: state.sound?.src, start: a.start, duration: aDur, volume: a.volume, fadeIn: a.fadeIn, fadeOut: a.fadeOut },
         overlay: exportOverlay(),
         output: { format: $('#format').value, bg: $('#bgMode').value === 'color' ? $('#bgColor').value : 'transparent' },
       };
@@ -705,6 +713,7 @@
     w.replaceChildren(...r.warnings.map((m) => el('li', { textContent: m })));
     const name = (state.media?.name || 'sticker').replace(/[^\w\- ]/g, '_');
     $('#dlBtn').href = `${r.url}?download=1&name=${encodeURIComponent(name)}`;
+    $('#soundHow').hidden = r.ext !== 'mp4';
     $('#result').hidden = false;
     $('#result').scrollIntoView({ block: 'nearest' });
   }
@@ -729,7 +738,7 @@
 
   // keep the Create button's meaning clear when sound + sticker format are mixed
   $('#format').addEventListener('change', () => {
-    if ($('#format').value !== 'mp4' && state.audio.mode !== 'none') toast('Sound is only kept in MP4 exports (WhatsApp stickers can’t play audio).');
+    if ($('#format').value !== 'mp4' && state.audio.mode !== 'none') toast('Choose “🔊 Sound sticker” to keep your audio — WebP and GIF can’t carry sound.');
   });
 
   // ------------------------------------------------------------ PWA

@@ -166,9 +166,9 @@
     <section data-group="tool" data-pane="export" hidden>
       <label>Format
         <select id="format">
+          <option value="mp4" selected>🔊 Sound sticker — square MP4 with sound (≤5 s)</option>
           <option value="webp">WhatsApp sticker — animated WebP (no sound)</option>
           <option value="webp-static">WhatsApp sticker — static WebP</option>
-          <option value="mp4">Video with sound — MP4</option>
           <option value="gif">GIF</option>
         </select>
       </label>
@@ -180,6 +180,7 @@
       <div id="result" hidden>
         <div id="resultPreview" class="checker result-preview"></div>
         <p id="resultInfo" class="muted"></p>
+        <p id="soundHow" class="muted" hidden><b>Make it a sound sticker:</b> save or share this video to your phone → in WhatsApp open a chat → sticker icon → <b>Create sticker</b> → pick this video. WhatsApp keeps the sound. (Needs a WhatsApp version with sound stickers; rolling out on Android first.)</p>
         <ul id="resultWarn" class="warn"></ul>
         <div class="btns">
           <a id="dlBtn" class="btn" download>Download</a>

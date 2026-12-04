@@ -15,9 +15,8 @@ background:radial-gradient(900px 500px at 8% -10%,rgba(124,92,255,.28),transpare
 .layout{display:grid;grid-template-columns:330px minmax(340px,1fr) 360px;gap:16px;padding:16px 20px;height:calc(100vh - 63px)}
 .panel{background:var(--glass);border:1px solid var(--line);border-radius:var(--r);padding:14px;overflow:auto;min-height:0;backdrop-filter:blur(14px);box-shadow:0 10px 40px rgba(0,0,0,.35)}
 .muted{color:var(--muted);font-size:12px}
-.tabs{display:flex;gap:6px;margin-bottom:14px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
-.tabs::-webkit-scrollbar{display:none}
-.tabs button{flex:none;background:var(--glass2);border:1px solid transparent;color:var(--muted);padding:7px 12px;border-radius:999px;cursor:pointer;font-weight:600;transition:.15s}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.tabs button{flex:0 0 auto;font-size:13px;background:var(--glass2);border:1px solid transparent;color:var(--muted);padding:7px 12px;border-radius:999px;cursor:pointer;font-weight:600;transition:.15s}
 .tabs button:hover{color:var(--text)}
 .tabs button.active{background:var(--grad);color:#fff;box-shadow:0 4px 16px rgba(124,92,255,.4)}
 button,.btn,select,input[type=search],input[type=url],textarea{background:var(--glass2);color:var(--text);border:1px solid var(--line);border-radius:11px;padding:8px 12px;font:inherit;transition:.15s;outline:none}
